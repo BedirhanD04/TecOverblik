@@ -6,15 +6,24 @@ namespace TecOverblik
 {
     internal sealed class Menu
     {
+        private readonly TecRepository _repo;
+        public Menu(TecRepository repo)
+        {
+            _repo = repo;
+        }
+
         public void Køre()
         {
             while (true)
             {
-                int valg = VælgFraMenu(new[] { "H1", "H2" }, "Vælg hovedforløb: ", "Ugyldigt valg.");
-
-                // Somut sınıf SADECE burada, kullanıcı seçince üretilir. Menü onu IHovedforloeb olarak tutar
-                IHovedforloeb hovedforloeb = HovedforloebFactory.Opret(valg);
-                VisHovedforløbMenu(hovedforloeb);
+                // Hovedforløbslisten er ikke længere hard-coded, men kommer fra databasen (opgavekrav)
+                List<HovedforløbInfo> hovedforløb = _repo.HentHovedforløb();
+                // Vi udtrækker kun de navne fra DTO-listen, der skal vises i menuen
+                List<string> navne = hovedforløb.Select(hf => hf.Navn).ToList();
+                int valg = VælgFraMenu(navne, "Vælg hovedforløb: ", "Ugyldigt valg.");
+                // valg starter fra 1, listeindeks fra 0: træk én fra. Den konkrete klasse oprettes stadig KUN her
+                IHovedforloeb hf = HovedforloebFactory.Opret(hovedforløb[valg - 1], _repo);
+                VisHovedforløbMenu(hf);
             }
         }
 
@@ -97,7 +106,7 @@ namespace TecOverblik
                 Console.WriteLine("    Fag: " + fag.Fagnavn);
                 Console.WriteLine("    Lærer: " + fag.Underviser.Fornavn + " " + fag.Underviser.Efternavn);
                 Console.WriteLine("    Antal elever ialt: " + fag.Elever.Count);
-                foreach (Elev elev in fag.Elever)                   // DTO içinde zaten alfabetik sıralı
+                foreach (Elev elev in fag.Elever)                  
                     KonsolHjaelper.SkrivElev(elev, "        ");
 
                 Console.WriteLine();   // fag'lar arasında boş satır

@@ -14,23 +14,6 @@ namespace TecOverblik
             Console.ResetColor();
         }
 
-        // min ile max arasında bir sayı okur, geçersizse hata gösterip tekrar sorar
-        public static int LæsTalIMellem(string prompt, int min, int max)
-        {
-            while (true)  // geçerli giriş gelene kadar döner
-            {
-                
-                Console.Write(prompt);  // soruyu yaz
-                    string? input = Console.ReadLine(); // girişi oku
-                    // TryParse: metni sayıya çevirir (tip dönüşümü), olmazsa false döner, program çökmez
-                    if (int.TryParse(input, out int valg) && valg >= min && valg <= max)
-                    return valg; // geçerliyse sayıyı döndür, döngü biter
-
-                    // geçersizse ortak hata metodunu çağır
-                    VisFejl($"Ugyldigt input. Indtast et heltal mellem {min} og {max}.");
-            }
-        }
-
         //Convert.ToInt32 ya da int.Parse kullansaydık, kullanıcı abc yazınca program hata fırlatıp kapanırdı.
         //TryParse bunu önlüyor. Ayrıca tip dönüşümü (type conversion) Reflektion listesinde açıkça geçiyor, bu satır tam bir örnek.
 

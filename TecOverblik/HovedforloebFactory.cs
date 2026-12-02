@@ -4,16 +4,19 @@ using System.Text;
 
 namespace TecOverblik
 {
-    // Nesne üretmekten sorumlu sınıf. static: nesne oluşturmadan HovedforloebFactory.Opret(...) diye çağrılır
+
     internal static class HovedforloebFactory
     {
-        // Dönüş tipi INTERFACE: çağıran hangi sınıfın geldiğini bilmez
-        // switch expression: seçime göre doğru somut sınıfı üretir
-        public static IHovedforloeb Opret(int valg) => valg switch
+
+        public static IHovedforloeb Opret(HovedforløbInfo hf, TecRepository repo)
         {
-            1 => new H1Forløb(),
-            2 => new H2Forløb(),
-            _ => throw new ArgumentException("Ugyldigt hovedforløb", nameof(valg))
-        };
+            HovedforløbData data = repo.HentData(hf.HovedforløbId);
+            return hf.Navn switch
+            {
+                "H1" => new H1Forløb(hf.HovedforløbId, repo, data),
+                "H2" => new H2Forløb(hf.HovedforløbId, repo, data),
+                _ => throw new ArgumentException("Ukendt hovedforløb: " + hf.Navn, nameof(hf))
+            };
+        }
     }
 }

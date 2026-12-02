@@ -11,16 +11,22 @@ namespace TecOverblik
        protected readonly List<Underviser> _underviser;
        protected readonly List<Elev> _elev;
 
-       public string Navn { get; }
+        //repository til databaseadgang og dette hovedforløbs ID i databasen
+        protected readonly TecRepository _repo;
+        protected readonly int _hovedforløbId;
+        public string Navn { get; }
 
-       // protected constructor: sadece H1Forloeb ve H2Forloeb çağırabilir, ortak veriyi buraya gönderirler
-       protected Hovedforloeb(string navn, List<Fag> fagListe, List<Underviser> underviserListe, List<Elev> elevListe)
-       {
-           Navn = navn;
-           _fag = fagListe;
-           _underviser = underviserListe;
-           _elev = elevListe;
-       }
+        protected Hovedforloeb(string navn, int hovedforløbId, TecRepository repo, HovedforløbData data)
+        {
+            Navn = navn;
+            _hovedforløbId = hovedforløbId;   // Behøves til WHERE f.HovedforløbId = @hfId i forespørgslerne
+            _repo = repo;                     // GetData kører SQL herigennem
+            _fag = data.FagListe;
+            _underviser = data.UnderviserListe;
+            _elev = data.ElevListe;
+        }
+
+
 
         // Dışarıya salt okunur görünüm
         public IReadOnlyList<Fag> FagListe => _fag.AsReadOnly();
@@ -32,20 +38,18 @@ namespace TecOverblik
         public abstract bool DeleteStudent(Elev elev);
         public abstract SøgeResultat GetData(Søgekriterie kritere, string søgeord);
 
-        // Ortak yardımcılar: iki türeyen sınıf da kullanır, kod tekrarlanmaz
-        protected static string Fuldt(Person p) =>  p.Fornavn + " " + p.Efternavn;
 
-        protected static bool Er(string tekst, string søgeord) => string.Equals(tekst, søgeord.Trim(), StringComparison.OrdinalIgnoreCase); // büyük/küçük harf fark etmez
 
-        // Öğrenciyi TÜM fag'lardan ve öğrenci listesinden çıkarır (ödev: "slettet fra alle fag")
-        protected bool FjernElevFraAlt(Elev elev)
+        // Genindlæser listerne fra databasen: så hukommelsen og databasen forbliver synkroniserede efter tilføjelse/sletning
+        protected void GenindlæsFraDatabase()
         {
-            foreach (var f in _fag)
-            {
-                f.FjernElev(elev);  // elev o fag'da değilse zararsız, false döner
-            }
-        
-            return _elev.Remove(elev); // listeden de çıkar, vardıysa true
+            HovedforløbData data = _repo.HentData(_hovedforløbId);
+            _fag.Clear();
+            _fag.AddRange(data.FagListe);
+            _underviser.Clear();
+            _underviser.AddRange(data.UnderviserListe);
+            _elev.Clear();
+            _elev.AddRange(data.ElevListe);
         }
 
 

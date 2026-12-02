@@ -11,18 +11,16 @@ namespace TecOverblik
         public Underviser Underviser { get; }
         public IReadOnlyList<Elev> Elever { get; }  // salt okunur liste
 
-        public FagResultat(Fag fag)
+
+        // Veritabanından gelen parçalardan DTO üretir (Fag nesnesine ihtiyaç duymaz)
+        public FagResultat(string fagnavn, Underviser underviser, IEnumerable<Elev> elever)
         {
-            Fagnavn = fag.Navn;
-            Underviser = fag.Underviser;
+            Fagnavn = fagnavn;
+            Underviser = underviser;
 
-            // Fag'ın öğrenci listesi null olabilir (ödev: NULLABLE), o zaman boş koleksiyon kullan
-            IEnumerable<Elev> kilde = fag.Elever ?? Enumerable.Empty<Elev>();
-
-            var kopi = new List<Elev>(kilde);  // KOPYA: sonradan Fag değişse bile DTO değişmez
-            kopi.Sort();  // ödev: yerleşik Sort() ile alfabetik (fornavn'a göre)
-            Elever = kopi.AsReadOnly();        // dışarıya sadece okuma izni
+            var kopi = new List<Elev>(elever); // kopya: dışarıdaki liste sonradan değişse de DTO değişmez
+            kopi.Sort();
+            Elever = kopi.AsReadOnly();
         }
-
     }
 }

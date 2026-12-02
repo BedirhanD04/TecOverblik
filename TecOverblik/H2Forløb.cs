@@ -6,39 +6,31 @@ namespace TecOverblik
 {
     internal sealed class H2Forløb : Hovedforloeb
     {
-        // H2'nin kendi listelerini base'e gönderir, H1'e hiç dokunmaz
-        public H2Forløb()
-            : base("H2", TestData.H2FagList, TestData.H2UnderviserList, TestData.H2ElevList)
+        public H2Forløb(int hovedforløbId, TecRepository repo, HovedforløbData data)
+         : base("H2", hovedforløbId, repo, data)
         {
         }
 
         public override void AddStudent(Elev elev, Fag fag)
         {
-            if (!_fag.Contains(fag))                       // başka hovedforløb'un fag'ına öğrenci eklenmesin
+            if (!_fag.Contains(fag))                       // Tilføj ikke elever til et fag på et andet hovedforløb
                 throw new ArgumentException("Faget tilhører ikke H2.", nameof(fag));
 
-            fag.AddElev(elev);                         // fag'a ekle
-            if (!_elev.Contains(elev))                   // genel listede yoksa ekle
-            {
-                _elev.Add(elev);
-                _elev.Sort();                            // alfabetik düzen bozulmasın
-            }
-        }
+            _repo.TilføjElev(_hovedforløbId, fag.Navn, elev);
 
-        public override bool DeleteStudent(Elev elev) => FjernElevFraAlt(elev);
+            GenindlæsFraDatabase();                             // Opdater listerne med aktuelle data
+
+        }
+        public override bool DeleteStudent(Elev elev)
+        {
+            bool slettet = _repo.SletElev(_hovedforløbId, elev);   // førdte db
+            GenindlæsFraDatabase();                                // listeleri yenile
+            return slettet;
+        }
 
         public override SøgeResultat GetData(Søgekriterie kriterie, string soegeord)
-        {
-            IEnumerable<Fag> match = kriterie switch
-            {
-                Søgekriterie.Fag => _fag.Where(f => Er(f.Navn, soegeord)),
-                Søgekriterie.Underviser => _fag.Where(f => Er(Fuldt(f.Underviser), soegeord)),
-                Søgekriterie.Elev => _fag.Where(f => f.Elever is not null && f.Elever.Any(e => Er(Fuldt(e), soegeord))),
-                _ => throw new ArgumentOutOfRangeException(nameof(kriterie))
-            };
+           => _repo.HentSøgeResultat(_hovedforløbId, kriterie, soegeord);
 
-            var liste = match.Select(f => new FagResultat(f)).ToList();
-            return new SøgeResultat(liste.AsReadOnly());
-        }
+
     }
 }
