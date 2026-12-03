@@ -14,7 +14,7 @@ namespace TecOverblik
             Console.ResetColor();
         }
 
-        //Convert.ToInt32 ya da int.Parse kullansaydık, kullanıcı abc yazınca program hata fırlatıp kapanırdı.
+        //Convert.ToInt32 ya da int.Parse kullansaydık, kullanıcı abc yazınca program hata fırlatıp kapanırdı
         //TryParse bunu önlüyor. Ayrıca tip dönüşümü (type conversion) Reflektion listesinde açıkça geçiyor, bu satır tam bir örnek.
 
         public static void SkrivElev(Elev elev, string indrykning)
